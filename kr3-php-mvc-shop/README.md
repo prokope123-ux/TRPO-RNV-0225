@@ -12,6 +12,7 @@
 |----|------|-------------------------|-----|
 | 7 | Каркас приложения, маршрутизация и контроллеры | [docs/pr07.md](docs/pr07.md) | `kr3-pr07` |
 | 8 | Модели каталога, Repository, фильтр и сортировка | [docs/pr08.md](docs/pr08.md) | `kr3-pr08-done` |
+| 9 | Корзина: session, CartService, POST + redirect, flash | [docs/pr09.md](docs/pr09.md) | `kr3-pr09-done` |
 
 ## Технологии
 
@@ -30,7 +31,8 @@ php -S localhost:8000 -t public
 Автопроверка (сама запускает встроенный сервер на свободном порту):
 
 ```bash
-php tests/catalog_cases.php
+php tests/catalog_cases.php     # ПР 8: каталог
+php tests/cart_scenarios.php    # ПР 9: корзина
 ```
 
 ## Структура
@@ -39,14 +41,17 @@ php tests/catalog_cases.php
 public/index.php        единая точка входа (HTML здесь нет)
 public/css, public/img  стили и логотип (shop-logo.svg из dataset)
 src/autoload.php        автозагрузка классов Shop\* (spl_autoload_register)
-src/Core/               Request, Response, View, Router, JsonFile, DataException, helpers
-src/Controller/         HomeController, CatalogController, ErrorController
-src/Model/              ShopPage, Product, Category
+src/Core/               Request, Response, View, Router, Session, JsonFile, DataException, helpers
+src/Controller/         HomeController, CatalogController, CartController, ErrorController
+src/Model/              ShopPage, Product, Category, CartLine
 src/Repository/         ProductRepository, CategoryRepository
+src/Service/            CartService (корзина в session), CartException
 src/Support/            Money (форматирование цены)
 config/routes.php       маршруты сверх dataset (/catalog/{id})
 views/                  layout.php и представления страниц
 data/                   файлы dataset: routes.csv, pages.json, products.json, categories.json, catalog_cases.csv
+data/pr09/              dataset ПР 9: cart_scenarios.json, products.json
+storage/                session-файлы (создаются при работе, в Git не попадают)
 tests/                  автопроверки: php tests/catalog_cases.php
 docs/                   результаты работ, чек-листы, скриншоты
 ```
