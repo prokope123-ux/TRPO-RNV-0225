@@ -59,6 +59,7 @@ final class CatalogController
             'knownCategory' => $knownCategory,
             'sort' => $sort,
             'sortLabels' => self::SORT_LABELS,
+            'back' => $request->uri(),
         ]));
     }
 
@@ -80,6 +81,7 @@ final class CatalogController
         return new Response($this->view->render('catalog/show', [
             'title' => $product->name,
             'product' => $product,
+            'back' => $request->uri(),
         ]));
     }
 

@@ -1,5 +1,9 @@
 <?php
-/** @var string $title @var string $content @var \Shop\Model\ShopPage $shop @var string $currentPath */
+/**
+ * @var string $title @var string $content @var \Shop\Model\ShopPage $shop @var string $currentPath
+ * @var int $cartCount число единиц товара в корзине
+ * @var array{type: string, message: string}|null $flash одноразовое сообщение
+ */
 $nav = ['/' => 'Главная', '/catalog' => 'Каталог', '/about' => 'О магазине'];
 ?>
 <!DOCTYPE html>
@@ -17,9 +21,14 @@ $nav = ['/' => 'Главная', '/catalog' => 'Каталог', '/about' => 'О
     <?php foreach ($nav as $path => $label): ?>
       <a href="<?= e($path) ?>"<?= $currentPath === $path ? ' class="active" aria-current="page"' : '' ?>><?= e($label) ?></a>
     <?php endforeach; ?>
+    <a href="/cart"<?= $currentPath === '/cart' ? ' class="active" aria-current="page"' : '' ?>>Корзина
+      <span class="cart-count<?= $cartCount === 0 ? ' zero' : '' ?>" aria-label="товаров в корзине: <?= $cartCount ?>"><?= $cartCount ?></span></a>
   </nav>
 </header>
 <main>
+<?php if ($flash !== null): ?>
+  <div class="flash flash-<?= e($flash['type']) ?>" role="status"><?= e($flash['message']) ?></div>
+<?php endif; ?>
 <?= $content ?>
 </main>
 <footer class="site-footer">

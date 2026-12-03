@@ -6,6 +6,7 @@
  * @var bool $knownCategory
  * @var string $sort
  * @var array<string, string> $sortLabels
+ * @var string $back адрес текущей страницы для возврата после «В корзину»
  */
 ?>
 <h1>Каталог</h1>
@@ -51,6 +52,7 @@
         <p class="stock <?= $product->inStock() ? 'in' : 'out' ?>">
           <?= $product->inStock() ? 'В наличии: ' . $product->stock . ' шт.' : 'Нет в наличии' ?>
         </p>
+        <?php require __DIR__ . '/../partials/add-to-cart.php'; ?>
       </article>
     <?php endforeach; ?>
   </div>

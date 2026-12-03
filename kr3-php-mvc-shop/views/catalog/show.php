@@ -1,4 +1,4 @@
-<?php /** @var \Shop\Model\Product $product */ ?>
+<?php /** @var \Shop\Model\Product $product @var string $back */ ?>
 <p class="crumbs"><a href="/catalog">← Каталог</a></p>
 <section class="card product-page">
   <span class="badge"><?= e($product->category->name) ?></span>
@@ -10,4 +10,5 @@
     <dt>Наличие</dt>
     <dd class="stock <?= $product->inStock() ? 'in' : 'out' ?>"><?= $product->inStock() ? 'В наличии: ' . $product->stock . ' шт.' : 'Нет в наличии' ?></dd>
   </dl>
+  <?php require __DIR__ . '/../partials/add-to-cart.php'; ?>
 </section>
