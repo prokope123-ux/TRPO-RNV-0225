@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 
+namespace Shop\Core;
+
+use RuntimeException;
+
 /**
  * Рендер представлений. View только подставляет готовые данные в шаблон:
  * он не читает файлы данных и не выбирает маршрут.

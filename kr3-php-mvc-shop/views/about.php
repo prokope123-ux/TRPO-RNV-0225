@@ -1,4 +1,4 @@
-<?php /** @var ShopPage $page */ ?>
+<?php /** @var \Shop\Model\ShopPage $page */ ?>
 <section class="card">
   <span class="badge">О магазине</span>
   <h1><?= e($page->storeName) ?></h1>

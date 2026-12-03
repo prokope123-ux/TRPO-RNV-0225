@@ -1,17 +1,18 @@
 <?php
 declare(strict_types=1);
 
+use Shop\Controller\CatalogController;
+use Shop\Controller\ErrorController;
+use Shop\Controller\HomeController;
+use Shop\Core\Request;
+use Shop\Core\Router;
+use Shop\Core\View;
+use Shop\Model\ShopPage;
+
 // Единая точка входа. Здесь нет HTML: только сборка зависимостей и запуск маршрутизатора.
 $root = dirname(__DIR__);
 
-require_once "{$root}/src/Core/helpers.php";
-foreach (['Request', 'Response', 'View', 'Router'] as $class) {
-    require_once "{$root}/src/Core/{$class}.php";
-}
-require_once "{$root}/src/Model/ShopPage.php";
-foreach (['HomeController', 'CatalogController', 'ErrorController'] as $class) {
-    require_once "{$root}/src/Controller/{$class}.php";
-}
+require_once "{$root}/src/autoload.php"; // автозагрузка классов Shop\*
 
 $page = ShopPage::fromFile("{$root}/data/pages.json");
 $request = Request::fromGlobals();

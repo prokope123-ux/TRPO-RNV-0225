@@ -1,6 +1,12 @@
 <?php
 declare(strict_types=1);
 
+namespace Shop\Controller;
+
+use Shop\Core\Response;
+use Shop\Core\View;
+use Shop\Model\ShopPage;
+
 /** Главная страница и страница «О магазине». */
 final class HomeController
 {

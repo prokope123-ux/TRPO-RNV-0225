@@ -1,4 +1,4 @@
-<?php /** @var ShopPage $page */ ?>
+<?php /** @var \Shop\Model\ShopPage $page */ ?>
 <section class="card hero">
   <div>
     <span class="badge">Главная</span>

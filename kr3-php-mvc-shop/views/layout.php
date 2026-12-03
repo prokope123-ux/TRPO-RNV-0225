@@ -1,5 +1,5 @@
 <?php
-/** @var string $title @var string $content @var ShopPage $shop @var string $currentPath */
+/** @var string $title @var string $content @var \Shop\Model\ShopPage $shop @var string $currentPath */
 $nav = ['/' => 'Главная', '/catalog' => 'Каталог', '/about' => 'О магазине'];
 ?>
 <!DOCTYPE html>

@@ -1,6 +1,11 @@
 <?php
 declare(strict_types=1);
 
+namespace Shop\Controller;
+
+use Shop\Core\Response;
+use Shop\Core\View;
+
 /** Каталог. На этапе ПР 7 данные — тестовый массив, полноценная модель появится в ПР 8. */
 final class CatalogController
 {

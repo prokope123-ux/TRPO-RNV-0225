@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+namespace Shop\Core;
+
 /**
  * Данные HTTP-запроса: метод, путь и query string.
  * Единственное место, где читаются суперглобальные массивы сервера.

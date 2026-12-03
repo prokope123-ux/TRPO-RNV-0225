@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+namespace Shop\Model;
+
 /** Тексты магазина из pages.json: название, описание и блок преимуществ. */
 final class ShopPage
 {

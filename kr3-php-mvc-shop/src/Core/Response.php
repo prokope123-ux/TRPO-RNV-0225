@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+namespace Shop\Core;
+
 /** Результат работы контроллера: статус, заголовки и тело ответа. */
 final class Response
 {
