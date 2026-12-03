@@ -27,7 +27,7 @@ $view->share(['shop' => $page, 'currentPath' => $request->path()]);
 
 $controllers = [
     'HomeController' => fn () => new HomeController($view, $page),
-    'CatalogController' => fn () => new CatalogController($view, $products),
+    'CatalogController' => fn () => new CatalogController($view, $products, $categories),
     'ErrorController' => fn () => new ErrorController($view),
 ];
 
