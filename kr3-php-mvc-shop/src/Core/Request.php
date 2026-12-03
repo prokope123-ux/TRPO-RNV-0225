@@ -46,6 +46,12 @@ final class Request
         return $this->path;
     }
 
+    /** Путь с query string для возврата на ту же страницу после POST-действия. */
+    public function uri(): string
+    {
+        return $this->path . ($this->query === [] ? '' : '?' . http_build_query($this->query));
+    }
+
     /** @return array<string, mixed> */
     public function query(): array
     {
