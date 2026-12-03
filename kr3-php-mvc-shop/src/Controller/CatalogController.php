@@ -3,27 +3,64 @@ declare(strict_types=1);
 
 namespace Shop\Controller;
 
+use Shop\Core\DataException;
+use Shop\Core\Request;
 use Shop\Core\Response;
 use Shop\Core\View;
+use Shop\Repository\ProductRepository;
 
-/** Каталог. На этапе ПР 7 данные — тестовый массив, полноценная модель появится в ПР 8. */
+/**
+ * Каталог: список товаров и карточка товара.
+ * Данные приходят из ProductRepository (передан через конструктор), JSON-файл контроллер не открывает.
+ */
 final class CatalogController
 {
-    public function __construct(private View $view)
-    {
+    public function __construct(
+        private View $view,
+        private ProductRepository $products
+    ) {
     }
 
-    public function index(): Response
+    public function index(Request $request): Response
     {
-        $items = [
-            ['id' => 1, 'title' => 'Практикум по PHP', 'price' => 900],
-            ['id' => 2, 'title' => 'Курс «MVC без фреймворка»', 'price' => 2500],
-            ['id' => 3, 'title' => 'Механическая клавиатура', 'price' => 4300],
-        ];
+        try {
+            $items = $this->products->search();
+        } catch (DataException $e) {
+            return $this->dataError($e);
+        }
 
         return new Response($this->view->render('catalog/index', [
             'title' => 'Каталог',
             'items' => $items,
         ]));
+    }
+
+    public function show(Request $request, string $id): Response
+    {
+        try {
+            $product = ctype_digit($id) ? $this->products->find((int) $id) : null;
+        } catch (DataException $e) {
+            return $this->dataError($e);
+        }
+
+        if ($product === null) {
+            return new Response($this->view->render('catalog/not-found', [
+                'title' => 'Товар не найден',
+                'id' => $id,
+            ]), 404);
+        }
+
+        return new Response($this->view->render('catalog/show', [
+            'title' => $product->name,
+            'product' => $product,
+        ]));
+    }
+
+    private function dataError(DataException $e): Response
+    {
+        return new Response($this->view->render('errors/500', [
+            'title' => 'Данные недоступны',
+            'message' => $e->getMessage(),
+        ]), 500);
     }
 }

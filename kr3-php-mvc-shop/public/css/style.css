@@ -45,3 +45,16 @@ main { width: 100%; max-width: 1170px; margin: 0 auto; padding: 32px 24px 56px; 
 .benefits .num { display: inline-flex; width: 34px; height: 34px; align-items: center; justify-content: center; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 700; margin-bottom: 10px; }
 .product .price { color: var(--accent); font-size: 20px; font-weight: 700; margin: 6px 0 0; }
 .error-page { text-align: center; padding: 48px 28px; }
+
+/* Каталог и карточка товара (ПР 8) */
+.product h3 a { color: var(--ink); text-decoration: none; }
+.product h3 a:hover { color: var(--accent); }
+.stock { margin: 8px 0 0; font-size: 14px; }
+.stock.in { color: var(--ok); }
+.stock.out { color: var(--danger); }
+.crumbs { margin: 0 0 14px; }
+.product-page { max-width: 620px; }
+.price.big { font-size: 28px; margin: 4px 0 18px; }
+.props { display: grid; grid-template-columns: 140px 1fr; gap: 8px 16px; margin: 0; }
+.props dt { color: var(--muted); }
+.props dd { margin: 0; }

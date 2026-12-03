@@ -57,19 +57,47 @@ final class Router
         return $routes;
     }
 
-    /** Возвращает Response действия или null, если маршрут не найден. */
+    /**
+     * Возвращает Response действия или null, если маршрут не найден.
+     * Действие контроллера получает Request и значения параметров пути ({id}) по порядку.
+     */
     public function dispatch(Request $request): ?Response
     {
         foreach ($this->routes as $route) {
-            if ($route['method'] === $request->method() && $route['path'] === $request->path()) {
-                return $this->call($route['controller'], $route['action']);
+            if ($route['method'] !== $request->method()) {
+                continue;
+            }
+            $params = self::match($route['path'], $request->path());
+            if ($params !== null) {
+                return $this->call($route['controller'], $route['action'], $request, $params);
             }
         }
 
         return null;
     }
 
-    private function call(string $controllerName, string $action): Response
+    /**
+     * Сравнивает шаблон маршрута («/catalog/{id}») с путём запроса.
+     *
+     * @return list<string>|null значения параметров или null, если путь не подходит
+     */
+    private static function match(string $pattern, string $path): ?array
+    {
+        if (!str_contains($pattern, '{')) {
+            return $pattern === $path ? [] : null;
+        }
+
+        $regex = '#^' . preg_replace('/\\\{\w+\\\}/', '([^/]+)', preg_quote($pattern, '#')) . '$#u';
+        if (preg_match($regex, $path, $m) !== 1) {
+            return null;
+        }
+        array_shift($m);
+
+        return array_map('rawurldecode', $m);
+    }
+
+    /** @param list<string> $params */
+    private function call(string $controllerName, string $action, Request $request, array $params): Response
     {
         if (!isset($this->controllers[$controllerName])) {
             throw new RuntimeException("Контроллер не зарегистрирован: {$controllerName}");
@@ -79,6 +107,6 @@ final class Router
             throw new RuntimeException("У {$controllerName} нет действия {$action}");
         }
 
-        return $controller->$action();
+        return $controller->$action($request, ...$params);
     }
 }
