@@ -9,11 +9,15 @@ namespace Shop\Core;
  */
 final class Request
 {
-    /** @param array<string, mixed> $query */
+    /**
+     * @param array<string, mixed> $query
+     * @param array<string, mixed> $post
+     */
     public function __construct(
         private string $method,
         private string $path,
-        private array $query = []
+        private array $query = [],
+        private array $post = []
     ) {
         $this->method = strtoupper($method);
         $this->path = self::normalizePath($path);
@@ -27,7 +31,8 @@ final class Request
         return new self(
             $_SERVER['REQUEST_METHOD'] ?? 'GET',
             is_string($path) ? rawurldecode($path) : '/',
-            $_GET
+            $_GET,
+            $_POST
         );
     }
 
@@ -45,6 +50,20 @@ final class Request
     public function query(): array
     {
         return $this->query;
+    }
+
+    /** @return array<string, mixed> поля формы (тело POST-запроса) */
+    public function post(): array
+    {
+        return $this->post;
+    }
+
+    /** Строковое поле формы; если поля нет или оно массив — null. */
+    public function input(string $name): ?string
+    {
+        $value = $this->post[$name] ?? null;
+
+        return is_string($value) ? $value : null;
     }
 
     /** «/catalog/» и «/catalog» — один и тот же адрес; пустой путь — «/». */

@@ -14,6 +14,17 @@ final class Response
     ) {
     }
 
+    /** Перенаправление (Post/Redirect/Get): после изменения состояния браузер сам делает GET. */
+    public static function redirect(string $location, int $status = 302): self
+    {
+        return new self('', $status, ['Location' => $location]);
+    }
+
+    public function header(string $name): ?string
+    {
+        return $this->headers[$name] ?? null;
+    }
+
     public function status(): int
     {
         return $this->status;

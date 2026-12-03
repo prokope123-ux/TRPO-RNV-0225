@@ -18,7 +18,12 @@ final class View
     {
     }
 
-    /** @param array<string, mixed> $data */
+    /**
+     * Значение может быть функцией: она вызывается при рендере страницы с layout
+     * (так счётчик корзины и flash-сообщение берутся уже после действия контроллера).
+     *
+     * @param array<string, mixed> $data
+     */
     public function share(array $data): void
     {
         $this->shared = array_merge($this->shared, $data);
@@ -30,23 +35,28 @@ final class View
      */
     public function render(string $template, array $data = [], bool $withLayout = true): string
     {
-        $content = $this->capture($template, $data);
         if (!$withLayout) {
-            return $content;
+            return $this->capture($template, $data, $this->shared);
         }
 
-        return $this->capture('layout', array_merge($data, ['content' => $content]));
+        $shared = array_map(static fn (mixed $v): mixed => $v instanceof \Closure ? $v() : $v, $this->shared);
+        $content = $this->capture($template, $data, $shared);
+
+        return $this->capture('layout', array_merge($data, ['content' => $content]), $shared);
     }
 
-    /** @param array<string, mixed> $data */
-    private function capture(string $template, array $data): string
+    /**
+     * @param array<string, mixed> $data
+     * @param array<string, mixed> $shared
+     */
+    private function capture(string $template, array $data, array $shared): string
     {
         $file = $this->viewsPath . '/' . $template . '.php';
         if (!is_file($file)) {
             throw new RuntimeException("Представление не найдено: {$template}");
         }
 
-        extract(array_merge($this->shared, $data), EXTR_SKIP);
+        extract(array_merge($shared, $data), EXTR_SKIP);
         ob_start();
         require $file;
 
