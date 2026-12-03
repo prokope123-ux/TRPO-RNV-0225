@@ -11,6 +11,7 @@
 | ПР | Тема | Документ с результатами | Тег |
 |----|------|-------------------------|-----|
 | 7 | Каркас приложения, маршрутизация и контроллеры | [docs/pr07.md](docs/pr07.md) | `kr3-pr07` |
+| 8 | Модели каталога, Repository, фильтр и сортировка | [docs/pr08.md](docs/pr08.md) | `kr3-pr08-done` |
 
 ## Технологии
 
@@ -26,15 +27,26 @@ php -S localhost:8000 -t public
 
 Откройте <http://localhost:8000>.
 
+Автопроверка (сама запускает встроенный сервер на свободном порту):
+
+```bash
+php tests/catalog_cases.php
+```
+
 ## Структура
 
 ```
 public/index.php        единая точка входа (HTML здесь нет)
 public/css, public/img  стили и логотип (shop-logo.svg из dataset)
-src/Core/               Request, Response, View, Router, helpers
+src/autoload.php        автозагрузка классов Shop\* (spl_autoload_register)
+src/Core/               Request, Response, View, Router, JsonFile, DataException, helpers
 src/Controller/         HomeController, CatalogController, ErrorController
-src/Model/              ShopPage (pages.json)
+src/Model/              ShopPage, Product, Category
+src/Repository/         ProductRepository, CategoryRepository
+src/Support/            Money (форматирование цены)
+config/routes.php       маршруты сверх dataset (/catalog/{id})
 views/                  layout.php и представления страниц
-data/                   файлы dataset: routes.csv, pages.json
+data/                   файлы dataset: routes.csv, pages.json, products.json, categories.json, catalog_cases.csv
+tests/                  автопроверки: php tests/catalog_cases.php
 docs/                   результаты работ, чек-листы, скриншоты
 ```
