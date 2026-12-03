@@ -57,7 +57,7 @@ T::check('мусор в category/sort игнорируется, каталог �
 // Битый products.json: приложение показывает ошибку 500 с понятным текстом, а не PHP warning.
 $broken = sys_get_temp_dir() . '/shop-broken-' . getmypid();
 mkdir($broken);
-foreach (glob("{$root}/data/*") as $file) {
+foreach (array_filter(glob("{$root}/data/*"), 'is_file') as $file) {
     copy($file, $broken . '/' . basename($file));
 }
 file_put_contents("{$broken}/products.json", '[{"id": 1, "name": ');
