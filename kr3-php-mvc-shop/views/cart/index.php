@@ -41,6 +41,9 @@ use Shop\Support\Money;
   </table>
   <div class="cart-actions">
     <a href="/catalog">← Продолжить покупки</a>
-    <form method="post" action="/cart/clear"><button type="submit" class="secondary">Очистить корзину</button></form>
+    <div class="cart-buttons">
+      <form method="post" action="/cart/clear"><button type="submit" class="secondary">Очистить корзину</button></form>
+      <a class="button" href="/checkout">Оформить заказ</a>
+    </div>
   </div>
 </section>

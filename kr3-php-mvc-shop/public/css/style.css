@@ -87,3 +87,23 @@ button.danger-btn:hover { background: var(--danger-soft); }
 .empty-cart { text-align: center; padding: 36px 28px; }
 .empty-cart .empty { margin-bottom: 18px; }
 @media (max-width: 720px) { .cart-table thead { display: none; } .cart-table td { display: block; border: 0; padding: 4px 0; } .cart-table tr { display: block; padding: 12px 0; border-bottom: 1px solid var(--line); } }
+
+/* Оформление заказа (ПР 10) */
+.cart-buttons { display: flex; gap: 12px; align-items: center; }
+.checkout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr); gap: 24px; align-items: start; }
+.checkout-form fieldset { border: 0; padding: 0; margin: 0 0 22px; display: flex; flex-direction: column; gap: 6px; }
+.checkout-form legend { font-size: 20px; font-weight: 700; padding: 0; margin-bottom: 10px; }
+.checkout-form label { font-size: 14px; color: var(--muted); margin-top: 8px; }
+.checkout-form label.choice { display: flex; gap: 10px; align-items: center; font-size: 16px; color: var(--ink); margin: 4px 0; }
+.checkout-form input[type=text], .checkout-form input[type=email], .checkout-form input[type=tel] { width: 100%; }
+.checkout-form input[aria-invalid=true] { border-color: var(--danger); background: var(--danger-soft); }
+.field-error { margin: 2px 0 0; color: var(--danger); font-size: 14px; font-weight: 600; }
+.back-link { margin-left: 16px; }
+.summary h2 { margin-top: 0; font-size: 20px; }
+.summary-list { list-style: none; padding: 0; margin: 0 0 12px; }
+.summary-list li, .summary-total { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); margin: 0; }
+.summary-total { font-size: 18px; border-bottom: 0; }
+.success { max-width: 620px; }
+.success .total { font-size: 24px; font-weight: 700; color: var(--accent); }
+.badge.ok { background: var(--ok-soft); color: var(--ok); }
+@media (max-width: 820px) { .checkout { grid-template-columns: 1fr; } }
