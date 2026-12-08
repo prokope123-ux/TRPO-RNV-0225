@@ -13,6 +13,7 @@
 | 7 | Каркас приложения, маршрутизация и контроллеры | [docs/pr07.md](docs/pr07.md) | `kr3-pr07` |
 | 8 | Модели каталога, Repository, фильтр и сортировка | [docs/pr08.md](docs/pr08.md) | `kr3-pr08-done` |
 | 9 | Корзина: session, CartService, POST + redirect, flash | [docs/pr09.md](docs/pr09.md) | `kr3-pr09-done` |
+| 10 | Оформление заказа: форма, валидация, CSRF, сохранение заказа | [docs/pr10.md](docs/pr10.md) | `kr3-pr10-done` |
 
 ## Технологии
 
@@ -33,6 +34,7 @@ php -S localhost:8000 -t public
 ```bash
 php tests/catalog_cases.php     # ПР 8: каталог
 php tests/cart_scenarios.php    # ПР 9: корзина
+php tests/checkout_cases.php    # ПР 10: оформление заказа
 ```
 
 ## Структура
@@ -41,17 +43,20 @@ php tests/cart_scenarios.php    # ПР 9: корзина
 public/index.php        единая точка входа (HTML здесь нет)
 public/css, public/img  стили и логотип (shop-logo.svg из dataset)
 src/autoload.php        автозагрузка классов Shop\* (spl_autoload_register)
-src/Core/               Request, Response, View, Router, Session, JsonFile, DataException, helpers
-src/Controller/         HomeController, CatalogController, CartController, ErrorController
-src/Model/              ShopPage, Product, Category, CartLine
-src/Repository/         ProductRepository, CategoryRepository
-src/Service/            CartService (корзина в session), CartException
+src/Core/               Request, Response, View, Router, Session, Csrf, JsonFile, DataException, helpers
+src/Controller/         HomeController, CatalogController, CartController, CheckoutController, ErrorController
+src/Model/              ShopPage, Product, Category, CartLine, DeliveryMethod, CheckoutData (DTO), Order, OrderItem
+src/Repository/         ProductRepository, CategoryRepository, DeliveryRepository, OrderRepository
+src/Service/            CartService (корзина в session), CheckoutService (заказ), исключения
+src/Validation/         OrderValidator (проверка формы заказа)
 src/Support/            Money (форматирование цены)
 config/routes.php       маршруты сверх dataset (/catalog/{id})
 views/                  layout.php и представления страниц
 data/                   файлы dataset: routes.csv, pages.json, products.json, categories.json, catalog_cases.csv
 data/pr09/              dataset ПР 9: cart_scenarios.json, products.json
-storage/                session-файлы (создаются при работе, в Git не попадают)
+data/                   + delivery_methods.json, orders_seed.json (ПР 10)
+data/pr10/              order_cases.json (сценарии проверки ПР 10)
+storage/                session-файлы и orders.json (создаются при работе, в Git не попадают)
 tests/                  автопроверки: php tests/catalog_cases.php
 docs/                   результаты работ, чек-листы, скриншоты
 ```
