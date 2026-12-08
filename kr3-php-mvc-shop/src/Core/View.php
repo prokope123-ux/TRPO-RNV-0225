@@ -46,6 +46,17 @@ final class View
     }
 
     /**
+     * Вставка фрагмента (partial) из шаблона: `<?= $this->partial('partials/add-to-cart', [...]) ?>`.
+     * Заменяет разбросанные `require __DIR__ . '/../...'` в представлениях: пути к шаблонам знает только View.
+     *
+     * @param array<string, mixed> $data
+     */
+    public function partial(string $template, array $data = []): string
+    {
+        return $this->capture($template, $data, $this->shared);
+    }
+
+    /**
      * @param array<string, mixed> $data
      * @param array<string, mixed> $shared
      */

@@ -52,7 +52,7 @@
         <p class="stock <?= $product->inStock() ? 'in' : 'out' ?>">
           <?= $product->inStock() ? 'В наличии: ' . $product->stock . ' шт.' : 'Нет в наличии' ?>
         </p>
-        <?php require __DIR__ . '/../partials/add-to-cart.php'; ?>
+        <?= $this->partial('partials/add-to-cart', ['product' => $product, 'back' => $back]) ?>
       </article>
     <?php endforeach; ?>
   </div>
