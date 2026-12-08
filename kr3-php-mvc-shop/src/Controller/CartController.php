@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Shop\Controller;
 
+use Shop\Core\ErrorPages;
 use Shop\Core\Request;
 use Shop\Core\Response;
 use Shop\Core\Session;
@@ -10,6 +11,7 @@ use Shop\Core\View;
 use Shop\Service\CartException;
 use Shop\Service\CartService;
 use Shop\Service\ProductNotFoundException;
+use Shop\Support\Input;
 
 /**
  * Корзина. GET /cart только показывает состояние; все изменения идут через POST,
@@ -20,7 +22,8 @@ final class CartController
     public function __construct(
         private View $view,
         private CartService $cart,
-        private Session $session
+        private Session $session,
+        private ErrorPages $errors
     ) {
     }
 
@@ -79,10 +82,10 @@ final class CartController
      */
     private function change(Request $request, callable $operation): Response
     {
-        $id = filter_var($request->input('product_id'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $id = Input::positiveInt($request->input('product_id'));
         $back = self::safeBackUrl($request->input('back'));
 
-        if ($id === false) {
+        if ($id === null) {
             $this->session->flash('error', 'Не указан корректный товар.');
 
             return Response::redirect($back);
@@ -91,10 +94,7 @@ final class CartController
         try {
             $this->session->flash('success', $operation($id));
         } catch (ProductNotFoundException $e) {
-            return new Response($this->view->render('catalog/not-found', [
-                'title' => 'Товар не найден',
-                'id' => (string) $id,
-            ]), 404);
+            return $this->errors->productNotFound((string) $id);
         } catch (CartException $e) {
             $this->session->flash('error', $e->getMessage());
         }

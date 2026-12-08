@@ -4,11 +4,13 @@ declare(strict_types=1);
 namespace Shop\Controller;
 
 use Shop\Core\DataException;
+use Shop\Core\ErrorPages;
 use Shop\Core\Request;
 use Shop\Core\Response;
 use Shop\Core\View;
 use Shop\Repository\CategoryRepository;
 use Shop\Repository\ProductRepository;
+use Shop\Support\Input;
 
 /**
  * Каталог: список товаров и карточка товара.
@@ -19,7 +21,8 @@ final class CatalogController
     public function __construct(
         private View $view,
         private ProductRepository $products,
-        private CategoryRepository $categories
+        private CategoryRepository $categories,
+        private ErrorPages $errors
     ) {
     }
 
@@ -37,8 +40,7 @@ final class CatalogController
     public function index(Request $request): Response
     {
         $query = $request->query();
-        $categoryId = filter_var($query['category'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-        $categoryId = $categoryId === false ? null : $categoryId;
+        $categoryId = Input::positiveInt($query['category'] ?? null);
         $sort = is_string($query['sort'] ?? null) && in_array($query['sort'], ProductRepository::SORTS, true)
             ? $query['sort']
             : ProductRepository::SORT_NAME;
@@ -48,7 +50,7 @@ final class CatalogController
             $categories = $this->categories->all();
             $knownCategory = $categoryId === null || $this->categories->find($categoryId) !== null;
         } catch (DataException $e) {
-            return $this->dataError($e);
+            return $this->errors->dataError($e->getMessage());
         }
 
         return new Response($this->view->render('catalog/index', [
@@ -66,16 +68,14 @@ final class CatalogController
     public function show(Request $request, string $id): Response
     {
         try {
-            $product = ctype_digit($id) ? $this->products->find((int) $id) : null;
+            $productId = Input::positiveInt($id);
+            $product = $productId === null ? null : $this->products->find($productId);
         } catch (DataException $e) {
-            return $this->dataError($e);
+            return $this->errors->dataError($e->getMessage());
         }
 
         if ($product === null) {
-            return new Response($this->view->render('catalog/not-found', [
-                'title' => 'Товар не найден',
-                'id' => $id,
-            ]), 404);
+            return $this->errors->productNotFound($id);
         }
 
         return new Response($this->view->render('catalog/show', [
@@ -83,13 +83,5 @@ final class CatalogController
             'product' => $product,
             'back' => $request->uri(),
         ]));
-    }
-
-    private function dataError(DataException $e): Response
-    {
-        return new Response($this->view->render('errors/500', [
-            'title' => 'Данные недоступны',
-            'message' => $e->getMessage(),
-        ]), 500);
     }
 }

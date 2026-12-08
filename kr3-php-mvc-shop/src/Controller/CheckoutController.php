@@ -5,6 +5,7 @@ namespace Shop\Controller;
 
 use Shop\Core\Csrf;
 use Shop\Core\DataException;
+use Shop\Core\ErrorPages;
 use Shop\Core\Request;
 use Shop\Core\Response;
 use Shop\Core\Session;
@@ -14,6 +15,7 @@ use Shop\Repository\DeliveryRepository;
 use Shop\Service\CartException;
 use Shop\Service\CartService;
 use Shop\Service\CheckoutService;
+use Shop\Support\Input;
 use Shop\Validation\OrderValidator;
 
 /**
@@ -29,7 +31,8 @@ final class CheckoutController
         private OrderValidator $validator,
         private CheckoutService $checkout,
         private Csrf $csrf,
-        private Session $session
+        private Session $session,
+        private ErrorPages $errors
     ) {
     }
 
@@ -42,7 +45,7 @@ final class CheckoutController
         try {
             return $this->form(new CheckoutData());
         } catch (DataException $e) {
-            return $this->dataError($e);
+            return $this->errors->dataError($e->getMessage());
         }
     }
 
@@ -83,13 +86,14 @@ final class CheckoutController
     public function confirmation(Request $request, string $id): Response
     {
         try {
-            $order = ctype_digit($id) ? $this->checkout->findMine((int) $id) : null;
+            $orderId = Input::positiveInt($id);
+            $order = $orderId === null ? null : $this->checkout->findMine($orderId);
         } catch (DataException $e) {
-            return $this->dataError($e);
+            return $this->errors->dataError($e->getMessage());
         }
 
         if ($order === null) {
-            return new Response($this->view->render('errors/404', ['title' => 'Заказ не найден']), 404);
+            return $this->errors->notFound();
         }
 
         return new Response($this->view->render('checkout/success', ['title' => 'Заказ оформлен', 'order' => $order]));
@@ -118,13 +122,5 @@ final class CheckoutController
         $this->session->flash('error', 'Корзина пуста: добавьте товары перед оформлением заказа.');
 
         return Response::redirect('/cart');
-    }
-
-    private function dataError(DataException $e): Response
-    {
-        return new Response($this->view->render('errors/500', [
-            'title' => 'Данные недоступны',
-            'message' => $e->getMessage(),
-        ]), 500);
     }
 }
