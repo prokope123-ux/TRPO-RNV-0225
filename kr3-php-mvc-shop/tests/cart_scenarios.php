@@ -29,32 +29,6 @@ function prices(array $rows): array
     return $result;
 }
 
-/** Временная копия data/ (+ подмена products.json) и каталог для session. */
-function sandbox(string $root, ?array $products = null): array
-{
-    $dir = sys_get_temp_dir() . '/shop-test-' . getmypid() . '-' . bin2hex(random_bytes(3));
-    mkdir($dir . '/data', 0775, true);
-    mkdir($dir . '/storage', 0775, true);
-    foreach (glob("{$root}/data/*") as $file) {
-        if (is_file($file)) {
-            copy($file, $dir . '/data/' . basename($file));
-        }
-    }
-    if ($products !== null) {
-        file_put_contents($dir . '/data/products.json', json_encode($products, JSON_UNESCAPED_UNICODE));
-    }
-
-    return [$dir . '/data', $dir . '/storage', $dir];
-}
-
-function rmTree(string $dir): void
-{
-    foreach (array_diff(scandir($dir) ?: [], ['.', '..']) as $name) {
-        is_dir("{$dir}/{$name}") ? rmTree("{$dir}/{$name}") : unlink("{$dir}/{$name}");
-    }
-    rmdir($dir);
-}
-
 /** Выполняет шаг «add:1», «remove:3» или «set:4:3» как POST-запрос и возвращает ответ. */
 function runStep(Http $http, string $step): array
 {
