@@ -47,11 +47,12 @@ final class CartController
 
     public function update(Request $request): Response
     {
-        $quantity = filter_var($request->input('quantity'), FILTER_VALIDATE_INT);
+        // Строго «целое число без знака и пробелов»: «-1», «0», «+5», «5 », «1e3», «2.0» и массивы не проходят.
+        $quantity = Input::positiveInt($request->input('quantity'));
 
         return $this->change($request, function (int $id) use ($quantity): string {
-            if ($quantity === false) {
-                throw new CartException('Количество должно быть целым числом.');
+            if ($quantity === null) {
+                throw new CartException('Количество должно быть целым числом от 1 до ' . CartService::MAX_QUANTITY . '.');
             }
             $this->cart->setQuantity($id, $quantity);
 

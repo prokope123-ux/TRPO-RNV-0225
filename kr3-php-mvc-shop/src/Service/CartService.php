@@ -59,11 +59,16 @@ final class CartService
         $this->save($items);
     }
 
-    /** Удаляет позицию. Возвращает false, если такой позиции в корзине не было. */
+    /**
+     * Удаляет позицию. Возвращает false, если такого товара в корзине не было;
+     * для товара, которого нет и в каталоге, — ProductNotFoundException (404).
+     */
     public function remove(int $productId): bool
     {
         $items = $this->items();
         if (!isset($items[$productId])) {
+            $this->requireProduct($productId);
+
             return false;
         }
         unset($items[$productId]);
