@@ -102,6 +102,7 @@ foreach (['x-content-type-options' => 'nosniff', 'x-frame-options' => 'DENY', 'r
     T::check("{$name}: {$value}", ($res['headers'][$name] ?? '') === $value);
 }
 T::check('Content-Security-Policy ограничивает источники и формы', str_contains($res['headers']['content-security-policy'] ?? '', "default-src 'self'") && str_contains($res['headers']['content-security-policy'] ?? '', "form-action 'self'"));
+T::check('версия PHP не раскрывается (нет X-Powered-By)', !isset($res['headers']['x-powered-by']));
 T::check('заголовки есть и у страницы 404', isset((new Http($server->base))->get('/nope')['headers']['x-frame-options']));
 $fresh = new Http($server->base);
 $fresh->get('/');

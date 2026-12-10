@@ -49,6 +49,7 @@ final class Response
     public function send(): void
     {
         http_response_code($this->status);
+        header_remove('X-Powered-By'); // не сообщаем версию PHP
         foreach (self::SECURITY_HEADERS + $this->headers as $name => $value) {
             header($name . ': ' . $value);
         }

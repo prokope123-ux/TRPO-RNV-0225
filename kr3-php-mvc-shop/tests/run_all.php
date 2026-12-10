@@ -17,7 +17,7 @@ $suites = [
 ];
 
 $failed = 0;
-echo "Набор проверок                                           Результат\n";
+echo "Набор проверок" . str_repeat(' ', 41) . "Результат\n";
 echo str_repeat('-', 78) . "\n";
 foreach ($suites as $file => $title) {
     $out = [];
@@ -31,7 +31,8 @@ foreach ($suites as $file => $title) {
     }
     $ok = $code === 0 && $summary !== '';
     $failed += $ok ? 0 : 1;
-    printf("%s %-52s %s\n", $ok ? '[ OK ]' : '[FAIL]', $title, $summary ?: "код {$code}");
+    $pad = str_repeat(' ', max(1, 56 - mb_strlen($title))); // printf считает байты, а не символы
+    echo ($ok ? '[ OK ]' : '[FAIL]') . " {$title}{$pad}" . ($summary ?: "код {$code}") . "\n";
 }
 echo str_repeat('-', 78) . "\n";
 echo $failed === 0 ? 'Все наборы проверок пройдены.' : "Наборов с ошибками: {$failed}.";
