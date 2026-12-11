@@ -1,0 +1,7 @@
+check;status
+Console without errors;Требует ручной проверки в браузере
+Stable keys;В коде: :key=item.id + нормализация ID
+No prop mutation;В коде: emit с обработкой в composable
+Build passes;См. npm run build
+Error state exists;В коде: error / loading / empty
+Tests pass;См. npm run test

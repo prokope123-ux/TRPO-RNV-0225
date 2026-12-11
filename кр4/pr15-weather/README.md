@@ -1,0 +1,42 @@
+# Практическая работа №15 — погодный менеджер Vue + Open-Meteo
+
+Vue 3, Composition API, Vite. Для города из **реального** `dataset/cities.csv` получаем текущую погоду и ежедневный прогноз через Open-Meteo Forecast API. Файлы `api_fields.json`, `weather_codes.json`, `mock_forecast.json` импортируются кодом, не лежат без использования.
+
+## Запуск
+
+Требуется Node.js 20.19+ / 22.12+ и npm.
+
+```bash
+npm install
+npm run dev
+npm run test
+npm run build
+```
+
+Ссылка для браузера выводится Vite (`http://localhost:5173`). Для онлайн-режима нужен интернет; API-ключ не нужен. Выберите «mock_forecast.json (офлайн)» для демонстрации без интернета.
+
+## Структура и поток данных
+
+1. `src/App.vue`: `cities.csv?raw` → `parseCities` → список городов и координаты.
+2. `CitySelector` передаёт `name` через `update:modelValue`; App вычисляет выбранную запись.
+3. `useWeather` формирует `URL` и `searchParams` через `buildWeatherUrl`; проверяет `response.ok`, преобразует JSON через `normalizeForecast`.
+4. `CurrentWeather` и `ForecastList` получают подготовленные данные через props. `weather_codes.json` переводит код в подпись, иконку выбирает `weatherIcon`.
+5. Есть `loading`, `error`, `empty`, `success`, повторный запрос, время последнего успешного обновления и offline-режим. Смена города отменяет предыдущий запрос через `AbortController`.
+
+Пример URL без секретов:
+
+```text
+https://api.open-meteo.com/v1/forecast?latitude=55.7558&longitude=37.6176&current=temperature_2m%2Cweather_code%2Cwind_speed_10m&daily=weather_code%2Ctemperature_2m_max%2Ctemperature_2m_min&timezone=Europe%2FMoscow&forecast_days=3
+```
+
+Используются `current.temperature_2m`, `current.weather_code`, `current.wind_speed_10m`, `daily.time`, `daily.weather_code`, `daily.temperature_2m_max`, `daily.temperature_2m_min`. Валидация запрещает отсутствие и несогласованную длину массивов.
+
+## Ошибки и тесты
+
+- Нет города: UI просит выбрать город, `buildWeatherUrl(null)` не допускает запрос.
+- Нет сети / HTTP ошибка: понятное уведомление и кнопка «Повторить».
+- Некорректная структура JSON: переход в `error`, без аварийного падения шаблона.
+- При задержке показывается loading и блокируется повторное нажатие. Для офлайн-режима используется исходный mock (даты внутри mock фиксированы и не означают реальный прогноз на сегодня).
+- `npm run test` запускает 4 автоматических теста CSV, URL, mock и валидации; `npm run build` проверяет production.
+
+Для защиты откройте Network и покажите фактический запрос и поля ответа; для гарантированного показа без сети включите offline demo.
