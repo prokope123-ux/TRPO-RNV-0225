@@ -169,3 +169,7 @@ stateDiagram-v2
 Историю изменений можно просмотреть командой git log --oneline -- кр4.
 
 Для ПР14 предусмотрен воспроизводимый микробенчмарк `node scripts/benchmark.js` из каталога pr14-quality. Все четыре проекта используют Vite с плагином компиляции Vue SFC.
+
+## Комплексная проверка проекта
+
+По аналогии с общей проверкой КР3 предусмотрены `tests/run_all.mjs`, `tests/architecture_check.mjs` и `tests/hygiene.mjs`. Из каталога кр4: `node tests/run_all.mjs --install`. Отдельные статические проверки запускаются без установки зависимостей: `node --test tests/architecture_check.mjs tests/hygiene.mjs`. [Матрица проверок](docs/verification.md).
