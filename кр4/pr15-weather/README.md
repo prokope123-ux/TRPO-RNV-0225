@@ -40,3 +40,57 @@ https://api.open-meteo.com/v1/forecast?latitude=55.7558&longitude=37.6176&curren
 - `npm run test` запускает 4 автоматических теста CSV, URL, mock и валидации; `npm run build` проверяет production.
 
 Для защиты откройте Network и покажите фактический запрос и поля ответа; для гарантированного показа без сети включите offline demo.
+
+## Ответственность модулей
+
+| Модуль | Назначение |
+|---|---|
+| App.vue | выбор города и источника, переключение состояний |
+| CitySelector | выбор имени города через v-model |
+| useWeather | запрос, отмена, обработка ошибок, время обновления |
+| parseCities | преобразование CSV в записи с координатами |
+| buildWeatherUrl | формирование URL из параметров dataset |
+| normalizeForecast | проверка ответа и преобразование массивов в записи по дням |
+| CurrentWeather | текущая температура, ветер, код погоды |
+| ForecastList | ежедневные минимумы и максимумы |
+
+```mermaid
+sequenceDiagram
+ participant A as App
+ participant W as useWeather
+ participant API as Open-Meteo
+ A->>W: load(city, offline)
+ alt Online
+ W->>API: GET forecast
+ API-->>W: HTTP JSON
+ else Offline
+ W->>W: mock_forecast.json
+ end
+ W->>W: normalizeForecast
+ W-->>A: weather / error
+```
+
+## Контракт данных
+
+| Поле API | Поле модели |
+|---|---|
+| current.temperature_2m | current.temperature |
+| current.wind_speed_10m | current.wind |
+| current.weather_code | current.code |
+| daily.time | days[].date |
+| daily.temperature_2m_max | days[].high |
+| daily.temperature_2m_min | days[].low |
+| daily.weather_code | days[].code |
+
+## Управление запросами
+
+Флаг loading блокирует повторный запуск. AbortController отменяет запрос при смене параметров и размонтировании; requestId не позволяет устаревшему ответу заменить актуальное состояние. Проверяются HTTP-статус, числовые поля и согласованность массивов. В offline-режиме используется один фиксированный набор, не зависящий от выбранного города.
+
+| Тест | Проверка |
+|---|---|
+| CSV | шесть городов, первая запись Москва |
+| URL | хост, широта Москвы, daily-поля |
+| Mock | три дня и расшифровка кода 61 |
+| Некорректный ответ | исключение в normalizeForecast |
+
+[Отчёт](../docs/pr15.md) · [Требования](docs/requirements.md)
