@@ -73,3 +73,14 @@ flowchart LR
 | возврат к основному dataset | повторная загрузка исходных записей |
 
 [Отчёт](../docs/pr13.md) · [Граничные случаи](docs/edge-cases.md)
+
+## Пример миграции вычисляемого значения
+
+```js
+// Options API
+computed: { doneCount() { return this.items.filter(x => x.status === 'done').length } }
+// Composition API (модель ПР13)
+const activeCount = computed(() => items.value.filter(x => x.active).length)
+```
+
+В первом случае состояние доступно через this, во втором — через ref.value. Предметная модель отличается согласно dataset.
